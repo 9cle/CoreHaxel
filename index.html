@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CoreHaxel — Browse without the noise.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0d13;
+    --surface:#12161f;
+    --surface-2:#181d2a;
+    --line:#242b3c;
+    --text:#eef0f4;
+    --muted:#8b93a8;
+    --accent:#ffb454;      /* signal amber */
+    --accent-dim:#3a2f1c;
+    --ok:#5fd4bd;           /* cool teal, used sparingly */
+    --danger:#ff6b6b;
+    --radius:14px;
+    --display: 'Sora', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(255,180,84,0.08), transparent 60%),
+      var(--ink);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; }
+
+  ::selection{ background:var(--accent); color:#1a1305; }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 6%; }
+
+  /* ---------- Nav ---------- */
+  nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:26px 6%;
+    border-bottom:1px solid var(--line);
+  }
+
+  .logo{
+    font-family:var(--display);
+    font-size:1.15rem;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+
+  .logo .mark{
+    width:9px; height:9px;
+    border-radius:2px;
+    background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-dim);
+  }
+
+  .logo .dim{ color:var(--muted); font-weight:400; }
+
+  .nav-meta{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--muted);
+    letter-spacing:0.02em;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:56px;
+    align-items:center;
+    padding:88px 6% 70px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    color:var(--ok);
+    background:rgba(95,212,189,0.08);
+    border:1px solid rgba(95,212,189,0.25);
+    padding:6px 12px;
+    border-radius:100px;
+    margin-bottom:22px;
+  }
+
+  .eyebrow::before{
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--ok);
+  }
+
+  h1{
+    font-family:var(--display);
+    font-size:clamp(2.3rem, 4.2vw, 3.4rem);
+    font-weight:800;
+    line-height:1.08;
+    letter-spacing:-0.02em;
+    margin-bottom:20px;
+  }
+
+  h1 em{
+    font-style:normal;
+    color:var(--accent);
+  }
+
+  .hero p.lead{
+    font-size:1.08rem;
+    color:var(--muted);
+    max-width:46ch;
+    margin-bottom:34px;
+  }
+
+  .cta-row{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .download-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--accent);
+    color:#1a1305;
+    font-family:var(--body);
+    font-weight:600;
+    font-size:1rem;
+    padding:15px 28px;
+    border-radius:10px;
+    text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 0 0 0 rgba(255,180,84,0.4);
+  }
+
+  .download-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 30px -8px rgba(255,180,84,0.5);
+  }
+
+  .download-btn svg{ width:18px; height:18px; }
+
+  .version-meta{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--muted);
+  }
+
+  /* ---------- Signature: mock browser blocking demo ---------- */
+  .demo-frame{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .demo-chrome{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 14px;
+    background:var(--surface-2);
+    border-bottom:1px solid var(--line);
+  }
+
+  .demo-chrome .dot{ width:9px; height:9px; border-radius:50%; background:var(--line); }
+  .demo-chrome .urlbar{
+    flex:1;
+    margin-left:8px;
+    background:var(--ink);
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:6px 10px;
+    font-family:var(--mono);
+    font-size:0.72rem;
+    color:var(--muted);
+  }
+
+  .demo-body{
+    padding:22px 20px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .demo-line{
+    height:9px;
+    border-radius:5px;
+    background:var(--line);
+  }
+  .demo-line.w1{ width:70%; }
+  .demo-line.w2{ width:92%; }
+  .demo-line.w3{ width:55%; }
+
+  .ad-block{
+    position:relative;
+    margin-top:6px;
+    height:44px;
+    border-radius:9px;
+    background:rgba(255,107,107,0.08);
+    border:1px dashed rgba(255,107,107,0.4);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 14px;
+    font-family:var(--mono);
+    font-size:0.7rem;
+    color:var(--danger);
+    overflow:hidden;
+    animation:strike 6s ease-in-out infinite;
+    animation-delay:var(--d, 0s);
+  }
+
+  .ad-block span.tag{
+    background:rgba(255,107,107,0.15);
+    padding:3px 8px;
+    border-radius:5px;
+    letter-spacing:0.03em;
+  }
+
+  .ad-block::after{
+    content:'blocked';
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--surface);
+    color:var(--ok);
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    opacity:0;
+    transform:translateY(6px);
+    animation:reveal 6s ease-in-out infinite;
+    animation-delay:var(--d, 0s);
+  }
+
+  @keyframes strike{
+    0%, 18% { opacity:1; }
+    28%, 100% { opacity:0; }
+  }
+  @keyframes reveal{
+    0%, 20% { opacity:0; transform:translateY(6px); }
+    30%, 92% { opacity:1; transform:translateY(0); }
+    100% { opacity:0; transform:translateY(0); }
+  }
+
+  .counter-strip{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 20px;
+    border-top:1px solid var(--line);
+    background:var(--surface-2);
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--muted);
+  }
+
+  .counter-strip strong{
+    color:var(--text);
+    font-size:0.9rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ad-block, .ad-block::after{ animation:none; opacity:1; }
+    .ad-block::after{ display:none; }
+  }
+
+  /* ---------- Features ---------- */
+  .section-label{
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--muted);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+
+  .features-head{
+    padding:70px 6% 10px;
+    max-width:1180px;
+    margin:0 auto;
+    border-top:1px solid var(--line);
+  }
+
+  .features-head h2{
+    font-family:var(--display);
+    font-size:clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight:700;
+    letter-spacing:-0.01em;
+    max-width:32ch;
+  }
+
+  .features{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:22px;
+    max-width:1180px;
+    margin:36px auto 90px;
+    padding:0 6%;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 26px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+
+  .card:hover{
+    border-color:rgba(255,180,84,0.35);
+    transform:translateY(-3px);
+  }
+
+  .card .icon{
+    width:38px; height:38px;
+    border-radius:9px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px;
+    color:var(--accent);
+  }
+
+  .card .icon svg{ width:19px; height:19px; }
+
+  .card h3{
+    font-family:var(--display);
+    font-size:1.08rem;
+    font-weight:700;
+    margin-bottom:9px;
+    color:var(--text);
+  }
+
+  .card p{
+    color:var(--muted);
+    font-size:0.92rem;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    margin-top:auto;
+    padding:26px 6%;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    color:var(--muted);
+    font-size:0.85rem;
+  }
+
+  footer .foot-mono{ font-family:var(--mono); font-size:0.75rem; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px){
+    .hero{ grid-template-columns:1fr; padding-top:56px; }
+    .features{ grid-template-columns:1fr; }
+    .features-head{ padding-top:50px; }
+  }
+</style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo"><span class="mark"></span>Core<span class="dim">Haxel</span></div>
+    <div class="nav-meta">v1.0.0 · Windows 64-bit</div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Zero trackers loaded by default</div>
+        <h1>The web,<br>with the ads<br><em>surgically removed.</em></h1>
+        <p class="lead">CoreHaxel strips out ads and trackers before a single request leaves your machine — so pages load faster and nothing about you gets sent along for the ride.</p>
+
+        <div class="cta-row">
+          <a href="CoreHaxel Setup 1.0.0.exe" class="download-btn" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span>Download for Windows</span>
+          </a>
+          <span class="version-meta">Portable installer · no account needed</span>
+        </div>
+      </div>
+
+      <div class="demo-frame" aria-hidden="true">
+        <div class="demo-chrome">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="urlbar">example-news-site.com</div>
+        </div>
+        <div class="demo-body">
+          <div class="demo-line w1"></div>
+          <div class="demo-line w2"></div>
+          <div class="ad-block" style="--d:0s"><span class="tag">AD · 300×90</span><span>tracker.ads.net</span></div>
+          <div class="demo-line w3"></div>
+          <div class="ad-block" style="--d:1.4s"><span class="tag">AD · POPUP</span><span>adserve.io</span></div>
+        </div>
+        <div class="counter-strip">
+          <span>requests blocked this session</span>
+          <strong>247</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="features-head">
+      <div class="section-label">Why CoreHaxel</div>
+      <h2>Three things it does, and does quietly in the background.</h2>
+    </div>
+
+    <section class="features">
+      <div class="card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        </div>
+        <h3>Blocking built in, not bolted on</h3>
+        <p>Ad and tracker rules run at the core engine level, so nothing has to be installed, updated, or configured separately.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+        </div>
+        <h3>Starts fast, stays light</h3>
+        <p>A stripped-down core means quicker startup and a smaller memory footprint than most full-size browsers.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"/><path d="M10.5 5.5A9 9 0 0 1 21 12"/><path d="M5.5 5.6A9 9 0 0 0 3 12c0 1.8.6 3.5 1.6 4.9"/><path d="M8.5 15.5a4 4 0 0 1 6-5"/></svg>
+        </div>
+        <h3>Graceful when offline</h3>
+        <p>A built-in offline handler catches dropped connections and broken URLs instead of leaving you at a blank tab.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 CoreHaxel LLC. All rights reserved.</p>
+    <span class="foot-mono">built on a stripped-down core</span>
+  </footer>
+
+</body>
+</html>
